@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- ================= StickLook Camera - Einstellungen =================
+     Ablage: Documents/My Games/FarmingSimulator2025/modSettings/FS25_StickLookCamera/settings.xml
+     Der Mod legt diese Datei beim ersten Start automatisch an.
+     Winkel in GRAD. Nach dem Aendern: Spiel neu starten ODER Konsole: slReload
+====================================================================== -->
+<stickLookCamera>
+
+    <!-- ===== Umschauen (Absolut-Modus) =====
+         maxYaw           voller X-Ausschlag in Grad, 180 = Blick nach hinten   (Standard: 180)
+         maxPitch         voller Y-Ausschlag in Grad, hoch/runter                (Standard: 45)
+         yawSensitivity   Empfindlichkeit links/rechts, >1 = Maximum frueher     (Standard: 1.0)
+         yawExponent      X-Achsen-Kurve: 1=linear, >1 fein um Mitte + schnell zum Rand  (Standard: 1.0)
+         pitchSensitivity Empfindlichkeit hoch/runter                            (Standard: 1.0)
+         deadzone         Totzone in der Stick-Mitte, 0..1                       (Standard: 0)
+         smoothSpeed      Glaettung Absolut-Modus, niedrig = weich               (Standard: 4.0)
+         standardSpeed    Schwenktempo im AUS-/Standard-Modus, Grad pro Sekunde  (Standard: 120)
+         inputSmoothSpeed Eingangsfilter gegen Achs-Zittern, niedrig = ruhiger   (Standard: 12.0)
+         invertX          links/rechts umkehren                                  (Standard: false)
+         invertY          hoch/runter umkehren                                   (Standard: false) -->
+    <look
+        maxYaw="180"
+        maxPitch="45"
+        yawSensitivity="1.0"
+        yawExponent="1.0"
+        pitchSensitivity="1.0"
+        deadzone="0"
+        smoothSpeed="4.0"
+        standardSpeed="120"
+        inputSmoothSpeed="12.0"
+        invertX="false"
+        invertY="false"
+    />
+
+    <!-- ===== Twist (Drehen des Sticks): innen = FOV, aussen = Zoom-Tempo =====
+         twistFovSpeed  FOV-Aenderung innen, Grad pro Sekunde bei vollem Twist   (Standard: 40)
+         fovMin         engstes Blickfeld innen, Grad (Spiel-Minimum 60)          (Standard: 60)
+         fovMax         weitestes Blickfeld innen, Grad                          (Standard: 90)
+         twistZoomSpeed Zoom-Geschwindigkeit aussen                              (Standard: 40)
+         invertTwist    Twist-Richtung umkehren                                  (Standard: false) -->
+    <twist
+        twistFovSpeed="40"
+        fovMin="60"
+        fovMax="90"
+        twistZoomSpeed="40"
+        invertTwist="false"
+    />
+
+    <!-- ===== Zoom (Aussenkamera) =====
+         zoomMinClamp      naehester Zoom                                        (Standard: 5)
+         zoomMaxClamp      weitester Zoom                                        (Standard: 100)
+         zoomProportional  true = Schritt an Distanz koppeln (nah/fern gleich)   (Standard: true)
+         zoomRefDistance   Referenzdistanz fuer die Skalierung                   (Standard: 15)
+         zoomScaleMin      min. Distanz-Skalierung (ganz nah)                    (Standard: 0.3)
+         zoomScaleMax      max. Distanz-Skalierung (ganz fern)                   (Standard: 20)
+         zoomScaleExponent Staerke des Distanz-Effekts, 1.0=stark, kleiner=fern langsamer (Standard: 0.5) -->
+    <zoom
+        zoomMinClamp="5"
+        zoomMaxClamp="100"
+        zoomProportional="true"
+        zoomRefDistance="15"
+        zoomScaleMin="0.3"
+        zoomScaleMax="20"
+        zoomScaleExponent="0.5"
+    />
+
+    <!-- ===== Impuls / Beschleunigung =====
+         fovStepDeg           FOV-Schritt innen pro einzelnem Impuls, Grad       (Standard: 2)
+         zoomStep             Zoom-Schritt aussen pro einzelnem Impuls           (Standard: 0.15)
+         zoomAccelWindow      ms: Impulse in dieser Zeit gelten als "schnell"    (Standard: 250)
+         zoomAccelStep        Zuwachs des Faktors pro schnellem Impuls           (Standard: 0.6)
+         zoomAccelMax         max. Beschleunigungsfaktor, 1.0 = keine            (Standard: 6)
+         zoomAccelRampPerSec  wie schnell die Beschleunigung aufbaut             (Standard: 3)
+         zoomAccelDecayPerSec wie schnell sie bei Pause zurueckfaellt            (Standard: 8) -->
+    <impulse
+        fovStepDeg="2"
+        zoomStep="0.15"
+        zoomAccelWindow="250"
+        zoomAccelStep="0.6"
+        zoomAccelMax="6"
+        zoomAccelRampPerSec="3"
+        zoomAccelDecayPerSec="8"
+    />
+
+
+    <!-- ===== Anzeige =====
+         showInfo  FOV-/Zoom-Wert beim Aendern kurz einblenden (true/false)  (Standard: true) -->
+    <display
+        showInfo="true"
+    />
+
+</stickLookCamera>

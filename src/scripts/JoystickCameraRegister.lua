@@ -1,0 +1,23 @@
+--
+-- JoystickCameraRegister
+--
+-- Fuegt die JoystickCamera-Spezialisierung automatisch jedem betretbaren
+-- Fahrzeugtyp hinzu (Traktoren, Erntemaschinen, LKW, Autos usw.).
+--
+
+local modName = g_currentModName
+
+local function addJoystickCameraSpec(typeManager)
+    if typeManager.typeName ~= "vehicle" then
+        return
+    end
+
+    for typeName, typeEntry in pairs(typeManager:getTypes()) do
+        if typeEntry ~= nil and SpecializationUtil.hasSpecialization(Enterable, typeEntry.specializations) then
+            typeManager:addSpecialization(typeName, modName .. ".joystickCamera")
+        end
+    end
+end
+
+-- vor der Validierung der Typen ausfuehren, damit die Spezialisierung sicher greift
+TypeManager.validateTypes = Utils.prependedFunction(TypeManager.validateTypes, addJoystickCameraSpec)

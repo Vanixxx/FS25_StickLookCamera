@@ -1,0 +1,12 @@
+# Zeilenenden normalisieren (Text -> LF im Repo)
+* text=auto eol=lf
+
+# Lua/Doku explizit als Text
+*.lua text
+*.md  text
+*.xml text
+
+# Binärdateien: keine Umwandlung/Diffs
+*.dds binary
+*.png binary
+*.zip binary

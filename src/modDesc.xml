@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="105">
+    <author>Erich</author>
+    <version>0.15.13.0</version>
+
+    <title>
+        <en>StickLook Camera</en>
+        <de>StickLook Kamera</de>
+    </title>
+
+    <description>
+        <en><![CDATA[Separate-axis joystick mapping for the vehicle camera:
+- X axis (left/right): look left/right; the further you push, the further toward the back (full deflection = look behind).
+- Y axis (forward/back): forward = look down, back = look up.
+
+Always active; when the stick is centered the normal camera controls work again.
+Assign your joystick X and Y axes in Options > Controls (search "Joystick").]]></en>
+        <de><![CDATA[Getrenntes Achsen-Mapping des Joysticks auf die Fahrzeugkamera:
+- X-Achse (links/rechts): Blick nach links/rechts; je staerker, desto weiter nach hinten (voller Ausschlag = Blick nach hinten).
+- Y-Achse (vorne/hinten): nach vorne = Blick nach unten, nach hinten = Blick nach oben.
+
+Immer aktiv; in Stick-Mittelstellung funktioniert die normale Kamerasteuerung wieder.
+Weise deine Joystick-Achsen X und Y unter Optionen > Steuerung zu (Suche "Joystick").]]></de>
+    </description>
+
+    <iconFilename>icon_stickLook.dds</iconFilename>
+    <multiplayer supported="true" />
+
+    <extraSourceFiles>
+        <sourceFile filename="scripts/JoystickCameraRegister.lua" />
+    </extraSourceFiles>
+
+    <specializations>
+        <specialization name="joystickCamera" className="JoystickCamera" filename="scripts/JoystickCamera.lua" />
+    </specializations>
+
+    <actions>
+        <action name="JOYCAM_AXIS_X" axisType="FULL" />
+        <action name="JOYCAM_AXIS_Y" axisType="FULL" />
+        <action name="JOYCAM_AXIS_TWIST" axisType="FULL" />
+        <action name="JOYCAM_SETZERO" />
+        <action name="JOYCAM_SET_HOME" />
+        <action name="JOYCAM_RESET_HOME" />
+        <action name="JOYCAM_TOGGLE" />
+        <action name="JOYCAM_LOOKBACK" />
+        <action name="JOYCAM_ZOOM_IN" />
+        <action name="JOYCAM_ZOOM_OUT" />
+    </actions>
+
+    <inputBinding>
+        <actionBinding action="JOYCAM_AXIS_X">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_AXIS_Y">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_AXIS_TWIST">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_SETZERO">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_SET_HOME">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_RESET_HOME">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_TOGGLE">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_LOOKBACK">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_ZOOM_IN">
+            <binding device="" input="" />
+        </actionBinding>
+        <actionBinding action="JOYCAM_ZOOM_OUT">
+            <binding device="" input="" />
+        </actionBinding>
+    </inputBinding>
+
+    <l10n>
+        <text name="input_JOYCAM_AXIS_X">
+            <en>StickLook Camera - X axis (left/right)</en>
+            <de>StickLook Kamera - X-Achse (links/rechts)</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_Y">
+            <en>StickLook Camera - Y axis (forward/back)</en>
+            <de>StickLook Kamera - Y-Achse (vor/zurueck)</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_TWIST">
+            <en>StickLook Camera - twist (zoom / FOV)</en>
+            <de>StickLook Kamera - Twist (Zoom / FOV)</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_X_1">
+            <en>StickLook Camera - look right</en>
+            <de>StickLook Kamera - nach rechts schauen</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_X_2">
+            <en>StickLook Camera - look left</en>
+            <de>StickLook Kamera - nach links schauen</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_Y_1">
+            <en>StickLook Camera - look down</en>
+            <de>StickLook Kamera - nach unten schauen</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_Y_2">
+            <en>StickLook Camera - look up</en>
+            <de>StickLook Kamera - nach oben schauen</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_TWIST_1">
+            <en>StickLook Camera - zoom / FOV in</en>
+            <de>StickLook Kamera - Zoom / FOV rein</de>
+        </text>
+        <text name="input_JOYCAM_AXIS_TWIST_2">
+            <en>StickLook Camera - zoom / FOV out</en>
+            <de>StickLook Kamera - Zoom / FOV raus</de>
+        </text>
+        <text name="input_JOYCAM_SETZERO">
+            <en>StickLook Camera - home (2s) / default (3s) / on-off (4s)</en>
+            <de>StickLook Kamera - Blickpunkt (2s) / Standard (3s) / aus-ein (4s)</de>
+        </text>
+        <text name="info_JOYCAM_HOME_SET">
+            <en>Camera home set</en>
+            <de>Blickpunkt gesetzt</de>
+        </text>
+        <text name="info_JOYCAM_HOME_RESET">
+            <en>Camera home reset to default</en>
+            <de>Blickpunkt auf Standard zurueckgesetzt</de>
+        </text>
+        <text name="info_JOYCAM_ON">
+            <en>StickLook Camera: ON</en>
+            <de>StickLook Kamera: AN</de>
+        </text>
+        <text name="info_JOYCAM_OFF">
+            <en>StickLook Camera: OFF (standard camera)</en>
+            <de>StickLook Kamera: AUS (Standard-Kamera)</de>
+        </text>
+        <text name="input_JOYCAM_SET_HOME">
+            <en>StickLook Camera - set home point</en>
+            <de>StickLook Kamera - Blickpunkt setzen</de>
+        </text>
+        <text name="input_JOYCAM_RESET_HOME">
+            <en>StickLook Camera - reset home point</en>
+            <de>StickLook Kamera - Blickpunkt zuruecksetzen</de>
+        </text>
+        <text name="input_JOYCAM_TOGGLE">
+            <en>StickLook Camera - on/off</en>
+            <de>StickLook Kamera - aus/ein</de>
+        </text>
+        <text name="input_JOYCAM_LOOKBACK">
+            <en>StickLook Camera - look back 180 (hold)</en>
+            <de>StickLook Kamera - Rueckblick 180 Grad (halten)</de>
+        </text>
+        <text name="input_JOYCAM_ZOOM_IN">
+            <en>StickLook Camera - zoom / FOV in (hold)</en>
+            <de>StickLook Kamera - Zoom / FOV rein (halten)</de>
+        </text>
+        <text name="input_JOYCAM_ZOOM_OUT">
+            <en>StickLook Camera - zoom / FOV out (hold)</en>
+            <de>StickLook Kamera - Zoom / FOV raus (halten)</de>
+        </text>
+    </l10n>
+</modDesc>
