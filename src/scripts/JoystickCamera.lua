@@ -22,11 +22,10 @@
 --
 
 JoystickCamera = {}
-print("[StickLook] Script geladen - Version 0.15.13")
+print("[StickLook] Script geladen - Version 0.15.14")
 
 -- global (fahrzeuguebergreifend): ist die Joystick-Steuerung aktiv?
 JoystickCamera.enabled = true
-JoystickCamera.debugYaw = false
 
 local modName = g_currentModName
 local specKey = ("spec_%s.joystickCamera"):format(modName)
@@ -693,12 +692,9 @@ function JoystickCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSel
     else
         -- Ziel = Interpolation vom Blickpunkt (Stick-Mitte) zum absoluten Maximalwinkel
         targetYaw = spec.baseYaw
-        spec.dbgX = math.abs(x)
-        spec.dbgAmt = 0
         if math.abs(x) >= dz then
             local amount  = math.min(math.abs(x) * JoystickCamera.settings.yawSensitivity, 1)
             amount = amount ^ (JoystickCamera.settings.yawExponent or 1)   -- nichtlineare X-Kurve
-            spec.dbgAmt = amount
             local extreme = sign(x) * (math.rad(JoystickCamera.settings.maxYaw))
             targetYaw = spec.baseYaw + (extreme - spec.baseYaw) * amount
         end
@@ -739,13 +735,6 @@ function JoystickCamera:onDraw(isActiveForInput, isActiveForInputIgnoreSelection
     local spec = getSpec(self)
     if spec == nil then return end
     if not isActiveForInputIgnoreSelection then return end
-    if JoystickCamera.debugYaw then
-        setTextColor(0.6, 1, 0.6, 1)
-        setTextAlignment(RenderText.ALIGN_CENTER)
-        renderText(0.5, 0.085, 0.013, ("x=%.2f  amount=%.3f  exp=%s"):format(spec.dbgX or 0, spec.dbgAmt or 0, tostring(JoystickCamera.settings.yawExponent)))
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextColor(1, 1, 1, 1)
-    end
     if spec.infoText == nil then return end
     if JoystickCamera.settings.showInfo == false then return end
     local remain = (spec.infoUntil or 0) - g_time
@@ -832,25 +821,6 @@ function JoystickCamera:consoleReset()
     return "StickLook: Standardwerte wiederhergestellt (dauerhaft mit slSaveConfig speichern)"
 end
 
-function JoystickCamera:consoleDebug(value)
-    JoystickCamera.debugYaw = (value == "on" or value == "1" or value == "true")
-    return "StickLook: Yaw-Debug " .. (JoystickCamera.debugYaw and "AN" or "AUS")
-end
-
-function JoystickCamera:consoleState()
-    local out = ("enabled=%s (An=Absolut, Aus=Standard/linear)"):format(tostring(JoystickCamera.enabled))
-    local v = JoystickCamera.lastVehicle
-    if v == nil then
-        return out .. " | kein aktives Fahrzeug erkannt (einmal ins Fahrzeug und Stick bewegen)"
-    end
-    local spec = getSpec(v)
-    if spec == nil then
-        return out .. " | spec=nil"
-    end
-    return out .. (" | live: yawExponent=%s yawSensitivity=%s deadzone=%s maxYaw=%.0f Grad")
-        :format(tostring(JoystickCamera.settings.yawExponent), tostring(JoystickCamera.settings.yawSensitivity), tostring(JoystickCamera.settings.deadzone), math.deg((math.rad(JoystickCamera.settings.maxYaw)) or 0))
-end
-
 function JoystickCamera:consoleInfo()
     local t = {}
     for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
@@ -865,9 +835,7 @@ if addConsoleCommand ~= nil and not JoystickCamera.consoleRegistered then
     addConsoleCommand("slSaveConfig", "StickLook: aktuelle Werte in settings.xml speichern", "consoleSave", JoystickCamera)
     addConsoleCommand("slResetConfig", "StickLook: Standardwerte wiederherstellen", "consoleReset", JoystickCamera)
     addConsoleCommand("slInfo",   "StickLook: alle Werte anzeigen", "consoleInfo", JoystickCamera)
-    addConsoleCommand("slState",  "StickLook: live angewendeten Zustand zeigen", "consoleState", JoystickCamera)
-    addConsoleCommand("slDebug",  "StickLook: Yaw-Debug on/off", "consoleDebug", JoystickCamera)
-    -- fuer JEDE Einstellung einen eigenen Befehl: sl_<name>
+    -- fuer JEDE Einstellung einen eigenen Befehl: slSet_<name>
     for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
         local key = e[1]
         JoystickCamera["consoleSet_" .. key] = function(self, value) return JoystickCamera.setSetting(key, value) end

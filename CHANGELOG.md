@@ -1,5 +1,8 @@
 # StickLook Camera – Changelog
 
+## 0.15.14
+- Diagnosebefehle `slDebug`/`slState` und die Debug-Einblendung entfernt (Aufräumen Richtung 1.0).
+
 ## 0.15.13
 - Alle Einstellungen wirken jetzt konsistent global auf alle Fahrzeuge (direkt aus der zentralen Tabelle gelesen). Fahrzeug-Zwischenspeicher und applyAll/applySettings entfernt. Nur die Blickpunkte (baseYaw/basePitch) bleiben pro Fahrzeug.
 
