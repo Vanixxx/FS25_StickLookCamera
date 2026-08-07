@@ -1,5 +1,14 @@
 # StickLook Camera – Changelog
 
+## 0.15.15
+- ModHub-Anpassungen (GIANTS TestRunner / Guidelines):
+  - descVersion auf 111 angehoben.
+  - Beschreibung (EN/DE) nach Script-Mod-Vorlage (Description / Hotkeys / GitHub); alle 10 Aktionen gelistet, Hinweis auf fehlende Tastenvorbelegung.
+  - Eindeutiger globaler Klassenname: JoystickCamera -> StickLookCamera; Spezialisierungsname stickLookCamera.
+  - spec.actionEvents in onLoad initialisiert.
+  - print() entfernt (Versionsmarker weg); Fallback-Meldung via Logging.warning statt print.
+  - Packaging build.ps1: Release-ZIP nur aus Positivliste (ohne docs/).
+
 ## 0.15.14
 - Diagnosebefehle `slDebug`/`slState` und die Debug-Einblendung entfernt (Aufräumen Richtung 1.0).
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<modDesc descVersion="105">
+<modDesc descVersion="111">
     <author>Erich</author>
-    <version>0.15.14.0</version>
+    <version>0.15.15.0</version>
 
     <title>
         <en>StickLook Camera</en>
@@ -9,18 +9,40 @@
     </title>
 
     <description>
-        <en><![CDATA[Separate-axis joystick mapping for the vehicle camera:
-- X axis (left/right): look left/right; the further you push, the further toward the back (full deflection = look behind).
-- Y axis (forward/back): forward = look down, back = look up.
+        <en><![CDATA[Description:
+StickLook Camera maps the joystick directly onto the vehicle camera - the stick position sets the viewing direction. Forward/back = look down/up, left/right = look to the side up to fully behind. A twist axis controls zoom (outdoor camera) or FOV (indoor camera). You can store a home viewpoint, look 180 degrees back on a key, and toggle the absolute control on/off (off = normal incremental panning). Almost everything is adjustable via a commented settings.xml and console commands; changes apply to all vehicles.
 
-Always active; when the stick is centered the normal camera controls work again.
-Assign your joystick X and Y axes in Options > Controls (search "Joystick").]]></en>
-        <de><![CDATA[Getrenntes Achsen-Mapping des Joysticks auf die Fahrzeugkamera:
-- X-Achse (links/rechts): Blick nach links/rechts; je staerker, desto weiter nach hinten (voller Ausschlag = Blick nach hinten).
-- Y-Achse (vorne/hinten): nach vorne = Blick nach unten, nach hinten = Blick nach oben.
+Hotkeys:
+No keys are pre-assigned - assign them yourself under Options > Controls (search "StickLook"). Actions:
+- X axis (left/right) - look to the side, full deflection = look behind
+- Y axis (forward/back) - look down/up
+- Twist (zoom / FOV)
+- Set home point
+- Reset home point
+- On/off (absolute vs. standard mode)
+- Look back 180 degrees (hold)
+- Zoom / FOV in (hold)
+- Zoom / FOV out (hold)
+- Hold key: set home (~2s) / default (~3s) / on-off (~4s)
 
-Immer aktiv; in Stick-Mittelstellung funktioniert die normale Kamerasteuerung wieder.
-Weise deine Joystick-Achsen X und Y unter Optionen > Steuerung zu (Suche "Joystick").]]></de>
+GitHub link: https://github.com/Vanixxx/FS25_StickLookCamera]]></en>
+        <de><![CDATA[Beschreibung:
+StickLook Camera bildet den Joystick direkt auf die Fahrzeugkamera ab - die Stick-Position bestimmt die Blickrichtung. Vor/zurueck = Blick nach unten/oben, links/rechts = Blick zur Seite bis komplett nach hinten. Eine Twist-Achse steuert Zoom (Aussenkamera) bzw. FOV (Innenkamera). Blickpunkt speicherbar, Rueckblick 180 Grad auf Taste, absolute Steuerung an/aus schaltbar (aus = normales inkrementelles Schwenken). Fast alles ist ueber eine kommentierte settings.xml und Konsolenbefehle einstellbar; Aenderungen wirken auf alle Fahrzeuge.
+
+Tastenkombinationen:
+Es sind keine Tasten vorbelegt - weise sie selbst unter Optionen > Steuerung zu (Suche "StickLook"). Aktionen:
+- X-Achse (links/rechts) - Blick zur Seite, voller Ausschlag = nach hinten
+- Y-Achse (vor/zurueck) - Blick runter/hoch
+- Twist (Zoom / FOV)
+- Blickpunkt setzen
+- Blickpunkt zuruecksetzen
+- An/Aus (Absolut- vs. Standardmodus)
+- Rueckblick 180 Grad (halten)
+- Zoom / FOV rein (halten)
+- Zoom / FOV raus (halten)
+- Halte-Taste: Blickpunkt setzen (~2s) / Standard (~3s) / aus-ein (~4s)
+
+GitHub: https://github.com/Vanixxx/FS25_StickLookCamera]]></de>
     </description>
 
     <iconFilename>icon_stickLook.dds</iconFilename>
@@ -31,7 +53,7 @@ Weise deine Joystick-Achsen X und Y unter Optionen > Steuerung zu (Suche "Joysti
     </extraSourceFiles>
 
     <specializations>
-        <specialization name="joystickCamera" className="JoystickCamera" filename="scripts/JoystickCamera.lua" />
+        <specialization name="stickLookCamera" className="StickLookCamera" filename="scripts/JoystickCamera.lua" />
     </specializations>
 
     <actions>

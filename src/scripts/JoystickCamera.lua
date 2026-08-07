@@ -21,14 +21,13 @@
 -- Author: Erich
 --
 
-JoystickCamera = {}
-print("[StickLook] Script geladen - Version 0.15.14")
+StickLookCamera = {}
 
 -- global (fahrzeuguebergreifend): ist die Joystick-Steuerung aktiv?
-JoystickCamera.enabled = true
+StickLookCamera.enabled = true
 
 local modName = g_currentModName
-local specKey = ("spec_%s.joystickCamera"):format(modName)
+local specKey = ("spec_%s.stickLookCamera"):format(modName)
 local SAVE_HOLD_MS   = 2000
 local RESET_HOLD_MS  = 3000
 local TOGGLE_HOLD_MS = 4000
@@ -54,7 +53,7 @@ end
 
 -- Standard-Einstellungen (werden aus modSettings/<Mod>/settings.xml ueberschrieben)
 -- Winkel in GRAD; werden erst in onLoad in Radiant umgerechnet.
-JoystickCamera.DEFAULTS = {
+StickLookCamera.DEFAULTS = {
     maxYaw = 180, maxPitch = 45, yawSensitivity = 1.0, yawExponent = 1.0, pitchSensitivity = 1.0,
     deadzone = 0, smoothSpeed = 4.0, standardSpeed = 120, inputSmoothSpeed = 12.0,
     invertX = false, invertY = false,
@@ -67,11 +66,11 @@ JoystickCamera.DEFAULTS = {
 }
 
 -- aktuelle Werte = Kopie der Defaults (werden aus settings.xml/Konsole ueberschrieben)
-JoystickCamera.settings = {}
-for k, v in pairs(JoystickCamera.DEFAULTS) do JoystickCamera.settings[k] = v end
+StickLookCamera.settings = {}
+for k, v in pairs(StickLookCamera.DEFAULTS) do StickLookCamera.settings[k] = v end
 
 -- Zuordnung Einstellung <-> XML-Pfad <-> Typ ("f" Zahl, "b" Boolean)
-JoystickCamera.SETTINGS_MAP = {
+StickLookCamera.SETTINGS_MAP = {
     {"maxYaw","stickLookCamera.look#maxYaw","f"},
     {"maxPitch","stickLookCamera.look#maxPitch","f"},
     {"yawSensitivity","stickLookCamera.look#yawSensitivity","f"},
@@ -105,7 +104,7 @@ JoystickCamera.SETTINGS_MAP = {
     {"showInfo","stickLookCamera.display#showInfo","b"},
 }
 
-function JoystickCamera.buildSettingsXml(S)
+function StickLookCamera.buildSettingsXml(S)
     local function b(v) if v then return "true" else return "false" end end
     local L = {}
     local function add(x) L[#L + 1] = x end
@@ -202,8 +201,8 @@ function JoystickCamera.buildSettingsXml(S)
     return table.concat(L, "\n") .. "\n"
 end
 
-function JoystickCamera.writeSettingsFile(path, S)
-    local content = JoystickCamera.buildSettingsXml(S)
+function StickLookCamera.writeSettingsFile(path, S)
+    local content = StickLookCamera.buildSettingsXml(S)
     if io ~= nil and io.open ~= nil then
         local f = io.open(path, "w")
         if f ~= nil then
@@ -216,7 +215,7 @@ function JoystickCamera.writeSettingsFile(path, S)
     if type(XMLFile) == "table" and XMLFile.create ~= nil then
         local xf = XMLFile.create("slCreate", path, "stickLookCamera")
         if xf ~= nil then
-            for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
+            for _, e in ipairs(StickLookCamera.SETTINGS_MAP) do
                 if e[3] == "b" then xf:setBool(e[2], S[e[1]]) else xf:setFloat(e[2], S[e[1]]) end
             end
             xf:save()
@@ -226,7 +225,7 @@ function JoystickCamera.writeSettingsFile(path, S)
 end
 
 -- Aktuelle Einstellungen in die settings.xml schreiben (ueberschreibt formatiert)
-function JoystickCamera.saveSettingsToFile()
+function StickLookCamera.saveSettingsToFile()
     local ok = pcall(function()
         if type(getUserProfileAppPath) ~= "function" then return false end
         local base = getUserProfileAppPath()
@@ -237,12 +236,12 @@ function JoystickCamera.saveSettingsToFile()
             createFolder(base .. "modSettings")
             createFolder(dir:sub(1, #dir - 1))
         end
-        JoystickCamera.writeSettingsFile(path, JoystickCamera.settings)
+        StickLookCamera.writeSettingsFile(path, StickLookCamera.settings)
     end)
     return ok
 end
 
-function JoystickCamera.loadSettings()
+function StickLookCamera.loadSettings()
     local ok = pcall(function()
         if type(getUserProfileAppPath) ~= "function" then return end
         local base = getUserProfileAppPath()
@@ -256,15 +255,15 @@ function JoystickCamera.loadSettings()
             createFolder(dir:sub(1, #dir - 1))
         end
 
-        local S = JoystickCamera.settings
+        local S = StickLookCamera.settings
         local exists = type(fileExists) == "function" and fileExists(path)
 
         if not exists then
-            JoystickCamera.writeSettingsFile(path, S)
+            StickLookCamera.writeSettingsFile(path, S)
         elseif type(XMLFile) == "table" and XMLFile.load ~= nil then
             local xf = XMLFile.load("slLoad", path)
             if xf ~= nil then
-                for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
+                for _, e in ipairs(StickLookCamera.SETTINGS_MAP) do
                     if e[3] == "b" then
                         S[e[1]] = xf:getBool(e[2], S[e[1]])
                     else
@@ -276,32 +275,33 @@ function JoystickCamera.loadSettings()
         end
     end)
     if not ok then
-        print("[StickLook] settings.xml uebersprungen - nutze Defaults")
+        Logging.warning("StickLook: settings.xml konnte nicht gelesen werden, nutze Standardwerte")
     end
 end
 
-function JoystickCamera.prerequisitesPresent(specializations)
+function StickLookCamera.prerequisitesPresent(specializations)
     return SpecializationUtil.hasSpecialization(Enterable, specializations)
 end
 
-function JoystickCamera.registerEventListeners(vehicleType)
-    SpecializationUtil.registerEventListener(vehicleType, "onLoad", JoystickCamera)
-    SpecializationUtil.registerEventListener(vehicleType, "onRegisterActionEvents", JoystickCamera)
-    SpecializationUtil.registerEventListener(vehicleType, "onUpdate", JoystickCamera)
-    SpecializationUtil.registerEventListener(vehicleType, "onLeaveVehicle", JoystickCamera)
-    SpecializationUtil.registerEventListener(vehicleType, "onDraw", JoystickCamera)
+function StickLookCamera.registerEventListeners(vehicleType)
+    SpecializationUtil.registerEventListener(vehicleType, "onLoad", StickLookCamera)
+    SpecializationUtil.registerEventListener(vehicleType, "onRegisterActionEvents", StickLookCamera)
+    SpecializationUtil.registerEventListener(vehicleType, "onUpdate", StickLookCamera)
+    SpecializationUtil.registerEventListener(vehicleType, "onLeaveVehicle", StickLookCamera)
+    SpecializationUtil.registerEventListener(vehicleType, "onDraw", StickLookCamera)
 end
 
-function JoystickCamera:onLoad(savegame)
+function StickLookCamera:onLoad(savegame)
     local spec = getSpec(self)
     if spec == nil then return end
 
     -- Einstellungen einmalig einlesen (crash-sicher; nutzt Defaults falls Datei/Pfad fehlt)
-    if not JoystickCamera.settingsLoaded then
-        JoystickCamera.settingsLoaded = true
-        JoystickCamera.loadSettings()
+    if not StickLookCamera.settingsLoaded then
+        StickLookCamera.settingsLoaded = true
+        StickLookCamera.loadSettings()
     end
 
+    spec.actionEvents = {}
     spec.axisX        = 0
     spec.axisY        = 0
     spec.axisTwist    = 0
@@ -331,7 +331,7 @@ function JoystickCamera:onLoad(savegame)
     spec.toggleFired   = false
 end
 
-function JoystickCamera:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSelection)
+function StickLookCamera:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSelection)
     if self.isClient then
         local spec = getSpec(self)
         self:clearActionEventsTable(spec.actionEvents)
@@ -339,25 +339,25 @@ function JoystickCamera:onRegisterActionEvents(isActiveForInput, isActiveForInpu
         if isActiveForInputIgnoreSelection then
             -- Achsen: jeden Frame ausgewertet -> triggerAlways = true
             local _, xId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_AXIS_X, self,
-                JoystickCamera.actionAxisX, false, false, true, true, nil)
+                StickLookCamera.actionAxisX, false, false, true, true, nil)
             local _, yId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_AXIS_Y, self,
-                JoystickCamera.actionAxisY, false, false, true, true, nil)
+                StickLookCamera.actionAxisY, false, false, true, true, nil)
             g_inputBinding:setActionEventTextVisibility(xId, false)
             g_inputBinding:setActionEventTextVisibility(yId, false)
 
             -- Twist-Achse (Zoom/FOV)
             local _, twId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_AXIS_TWIST, self,
-                JoystickCamera.actionAxisTwist, false, false, true, true, nil)
+                StickLookCamera.actionAxisTwist, false, false, true, true, nil)
             g_inputBinding:setActionEventTextVisibility(twId, false)
 
             -- Zoom/FOV per Tasten (halten)
             local _, ziId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_ZOOM_IN, self,
-                JoystickCamera.actionZoomIn, true, true, false, true, nil)
+                StickLookCamera.actionZoomIn, true, true, false, true, nil)
             g_inputBinding:setActionEventText(ziId, g_i18n:getText("input_JOYCAM_ZOOM_IN"))
             g_inputBinding:setActionEventTextVisibility(ziId, true)
             g_inputBinding:setActionEventTextPriority(ziId, GS_PRIO_LOW)
             local _, zoId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_ZOOM_OUT, self,
-                JoystickCamera.actionZoomOut, true, true, false, true, nil)
+                StickLookCamera.actionZoomOut, true, true, false, true, nil)
             g_inputBinding:setActionEventText(zoId, g_i18n:getText("input_JOYCAM_ZOOM_OUT"))
             g_inputBinding:setActionEventTextVisibility(zoId, true)
             g_inputBinding:setActionEventTextPriority(zoId, GS_PRIO_LOW)
@@ -369,23 +369,23 @@ function JoystickCamera:onRegisterActionEvents(isActiveForInput, isActiveForInpu
                 g_inputBinding:setActionEventTextPriority(id, GS_PRIO_LOW)
                 return id
             end
-            local hId = addBtn(InputAction.JOYCAM_SET_HOME,   JoystickCamera.actionSetHome)
-            local rId = addBtn(InputAction.JOYCAM_RESET_HOME, JoystickCamera.actionResetHome)
-            local tId = addBtn(InputAction.JOYCAM_TOGGLE,     JoystickCamera.actionToggle)
+            local hId = addBtn(InputAction.JOYCAM_SET_HOME,   StickLookCamera.actionSetHome)
+            local rId = addBtn(InputAction.JOYCAM_RESET_HOME, StickLookCamera.actionResetHome)
+            local tId = addBtn(InputAction.JOYCAM_TOGGLE,     StickLookCamera.actionToggle)
             g_inputBinding:setActionEventText(hId, g_i18n:getText("input_JOYCAM_SET_HOME"))
             g_inputBinding:setActionEventText(rId, g_i18n:getText("input_JOYCAM_RESET_HOME"))
             g_inputBinding:setActionEventText(tId, g_i18n:getText("input_JOYCAM_TOGGLE"))
 
             -- Rueckblick: gedrueckt halten (Druck UND Loslassen)
             local _, bId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_LOOKBACK, self,
-                JoystickCamera.actionLookBack, true, true, false, true, nil)
+                StickLookCamera.actionLookBack, true, true, false, true, nil)
             g_inputBinding:setActionEventText(bId, g_i18n:getText("input_JOYCAM_LOOKBACK"))
             g_inputBinding:setActionEventTextVisibility(bId, true)
             g_inputBinding:setActionEventTextPriority(bId, GS_PRIO_LOW)
 
             -- Halte-Taste (3s/5s/7s): auf Druck UND Loslassen reagieren
             local _, zId = self:addActionEvent(spec.actionEvents, InputAction.JOYCAM_SETZERO, self,
-                JoystickCamera.actionSetZero, true, true, false, true, nil)
+                StickLookCamera.actionSetZero, true, true, false, true, nil)
             g_inputBinding:setActionEventText(zId, g_i18n:getText("input_JOYCAM_SETZERO"))
             g_inputBinding:setActionEventTextVisibility(zId, true)
             g_inputBinding:setActionEventTextPriority(zId, GS_PRIO_LOW)
@@ -393,67 +393,67 @@ function JoystickCamera:onRegisterActionEvents(isActiveForInput, isActiveForInpu
     end
 end
 
-function JoystickCamera.actionAxisX(self, actionName, inputValue)
+function StickLookCamera.actionAxisX(self, actionName, inputValue)
     getSpec(self).axisX = inputValue
 end
 
-function JoystickCamera.actionAxisY(self, actionName, inputValue)
+function StickLookCamera.actionAxisY(self, actionName, inputValue)
     getSpec(self).axisY = inputValue
 end
 
-function JoystickCamera.actionAxisTwist(self, actionName, inputValue)
+function StickLookCamera.actionAxisTwist(self, actionName, inputValue)
     getSpec(self).axisTwist = inputValue
 end
 
-function JoystickCamera.actionZoomIn(self, actionName, inputValue)
+function StickLookCamera.actionZoomIn(self, actionName, inputValue)
     local spec = getSpec(self)
     local held = inputValue > 0.5
     if held and not spec.zoomInHeld then
-        JoystickCamera.zoomImpulse(self, 1)   -- neue Flanke -> ein Impuls
+        StickLookCamera.zoomImpulse(self, 1)   -- neue Flanke -> ein Impuls
     end
     spec.zoomInHeld = held
 end
 
-function JoystickCamera.actionZoomOut(self, actionName, inputValue)
+function StickLookCamera.actionZoomOut(self, actionName, inputValue)
     local spec = getSpec(self)
     local held = inputValue > 0.5
     if held and not spec.zoomOutHeld then
-        JoystickCamera.zoomImpulse(self, -1)
+        StickLookCamera.zoomImpulse(self, -1)
     end
     spec.zoomOutHeld = held
 end
 
 -- Ein Tasten-/Encoder-Impuls: Beschleunigung je nach Impuls-Abstand
-function JoystickCamera.zoomImpulse(self, dir)
+function StickLookCamera.zoomImpulse(self, dir)
     local spec = getSpec(self)
     local now = g_time
     local interval = now - (spec.lastZoomStepTime or 0)
     spec.lastZoomStepTime = now
-    if interval <= JoystickCamera.settings.zoomAccelWindow then
-        spec.zoomAccel = math.min((spec.zoomAccel or 1) + JoystickCamera.settings.zoomAccelStep, JoystickCamera.settings.zoomAccelMax)
+    if interval <= StickLookCamera.settings.zoomAccelWindow then
+        spec.zoomAccel = math.min((spec.zoomAccel or 1) + StickLookCamera.settings.zoomAccelStep, StickLookCamera.settings.zoomAccelMax)
     else
         spec.zoomAccel = 1.0
     end
     spec.zoomImpulse = (spec.zoomImpulse or 0) + dir * spec.zoomAccel
 end
 
-function JoystickCamera.actionSetHome(self)
-    JoystickCamera.setHome(self)
+function StickLookCamera.actionSetHome(self)
+    StickLookCamera.setHome(self)
 end
 
-function JoystickCamera.actionResetHome(self)
-    JoystickCamera.resetHome(self)
+function StickLookCamera.actionResetHome(self)
+    StickLookCamera.resetHome(self)
 end
 
-function JoystickCamera.actionToggle(self)
-    JoystickCamera.toggleEnabled(self)
+function StickLookCamera.actionToggle(self)
+    StickLookCamera.toggleEnabled(self)
 end
 
-function JoystickCamera.actionLookBack(self, actionName, inputValue)
+function StickLookCamera.actionLookBack(self, actionName, inputValue)
     getSpec(self).lookBack = inputValue > 0.5
 end
 
-function JoystickCamera.actionSetZero(self, actionName, inputValue)
+function StickLookCamera.actionSetZero(self, actionName, inputValue)
     local spec = getSpec(self)
     if inputValue > 0.5 then
         spec.zeroPressTime = g_time
@@ -466,7 +466,7 @@ function JoystickCamera.actionSetZero(self, actionName, inputValue)
 end
 
 -- Halteschwellen pruefen (jeden Frame aufgerufen)
-function JoystickCamera.updateHoldTimers(self)
+function StickLookCamera.updateHoldTimers(self)
     local spec = getSpec(self)
     if spec.zeroPressTime == nil then
         return
@@ -474,20 +474,20 @@ function JoystickCamera.updateHoldTimers(self)
     local held = g_time - spec.zeroPressTime
     if not spec.saveFired and held >= SAVE_HOLD_MS then
         spec.saveFired = true
-        JoystickCamera.setHome(self)
+        StickLookCamera.setHome(self)
     end
     if not spec.resetFired and held >= RESET_HOLD_MS then
         spec.resetFired = true
-        JoystickCamera.resetHome(self)
+        StickLookCamera.resetHome(self)
     end
     if not spec.toggleFired and held >= TOGGLE_HOLD_MS then
         spec.toggleFired = true
-        JoystickCamera.toggleEnabled(self)
+        StickLookCamera.toggleEnabled(self)
     end
 end
 
 -- aktuellen Blick als Blickpunkt speichern
-function JoystickCamera.setHome(self)
+function StickLookCamera.setHome(self)
     local spec = getSpec(self)
     spec.baseYaw = spec.currentYaw
     spec.basePitch = spec.currentPitch
@@ -495,12 +495,12 @@ function JoystickCamera.setHome(self)
 end
 
 -- Blickpunkt auf Standard (geradeaus) zuruecksetzen
-function JoystickCamera.resetHome(self)
+function StickLookCamera.resetHome(self)
     local spec = getSpec(self)
     spec.baseYaw = 0
     spec.basePitch = 0
     -- FOV der aktiven Innenkamera auf den urspruenglichen (Einstellungs-)Wert zuruecksetzen
-    local camera = JoystickCamera.getActiveVehicleCamera(self)
+    local camera = StickLookCamera.getActiveVehicleCamera(self)
     if camera ~= nil and camera.isInside == true and camera.cameraNode ~= nil
        and camera.jcOrigFov ~= nil and setFovY ~= nil then
         setFovY(camera.cameraNode, camera.jcOrigFov)
@@ -509,18 +509,18 @@ function JoystickCamera.resetHome(self)
 end
 
 -- Joystick-Steuerung global ein-/ausschalten
-function JoystickCamera.toggleEnabled(self)
-    JoystickCamera.enabled = not JoystickCamera.enabled
+function StickLookCamera.toggleEnabled(self)
+    StickLookCamera.enabled = not StickLookCamera.enabled
     -- im Aus-Zustand die Kamera NICHT zuruecksetzen -> normale Steuerung uebernimmt
     -- an dieser Stelle einfach dort belassen, wo sie gerade ist.
-    showInfo(JoystickCamera.enabled and "info_JOYCAM_ON" or "info_JOYCAM_OFF")
+    showInfo(StickLookCamera.enabled and "info_JOYCAM_ON" or "info_JOYCAM_OFF")
 end
 
 -- Twist-Achse anwenden: Innenkamera = FOV, Aussenkamera = Zoom (rate-basiert)
-function JoystickCamera.applyTwist(self, camera, dt)
+function StickLookCamera.applyTwist(self, camera, dt)
     local spec = getSpec(self)
-    local dz = math.max(JoystickCamera.settings.deadzone, 0.001)   -- Mindest-Totzone, damit deadzone=0 nicht "immer aktiv" bedeutet
-    local st = JoystickCamera.settings
+    local dz = math.max(StickLookCamera.settings.deadzone, 0.001)   -- Mindest-Totzone, damit deadzone=0 nicht "immer aktiv" bedeutet
+    local st = StickLookCamera.settings
     local twistZoomSpeed = st.twistZoomSpeed
     local twistFovSpeed  = st.twistFovSpeed
     local fovMin, fovMax = st.fovMin, st.fovMax
@@ -543,7 +543,7 @@ function JoystickCamera.applyTwist(self, camera, dt)
     if spec.zoomInHeld  then raw = raw + 1 end
     if spec.zoomOutHeld then raw = raw - 1 end
     raw = clamp(raw, -1, 1)
-    local ft = math.min(dt / 1000 * JoystickCamera.settings.inputSmoothSpeed, 1)
+    local ft = math.min(dt / 1000 * StickLookCamera.settings.inputSmoothSpeed, 1)
     spec.filtTwist = spec.filtTwist + (raw - spec.filtTwist) * ft
     local tw = spec.filtTwist
 
@@ -615,7 +615,7 @@ function JoystickCamera.applyTwist(self, camera, dt)
 end
 
 -- aktuelle VehicleCamera ermitteln (robust ueber mehrere API-Varianten)
-function JoystickCamera.getActiveVehicleCamera(self)
+function StickLookCamera.getActiveVehicleCamera(self)
     if self.getActiveCamera ~= nil then
         local cam = self:getActiveCamera()
         if cam ~= nil then
@@ -629,32 +629,32 @@ function JoystickCamera.getActiveVehicleCamera(self)
     return nil
 end
 
-function JoystickCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
+function StickLookCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
     local spec = getSpec(self)
     if spec == nil then return end
-    JoystickCamera.lastVehicle = self
-    local dz = math.max(JoystickCamera.settings.deadzone, 0.001)
+    StickLookCamera.lastVehicle = self
+    local dz = math.max(StickLookCamera.settings.deadzone, 0.001)
 
     -- Halte-Timer zuerst pruefen (funktioniert auch bei deaktivierter Steuerung)
-    JoystickCamera.updateHoldTimers(self)
+    StickLookCamera.updateHoldTimers(self)
 
     -- nur fuer das aktuell betretene/gesteuerte Fahrzeug
     if not isActiveForInputIgnoreSelection then
         return
     end
 
-    local camera = JoystickCamera.getActiveVehicleCamera(self)
+    local camera = StickLookCamera.getActiveVehicleCamera(self)
     if camera == nil or camera.isRotatable == false or camera.origRotY == nil then
         return
     end
 
     -- Zoom/FOV (Twist + Tasten/Encoder) laeuft UNABHAENGIG von An/Aus
-    JoystickCamera.applyTwist(self, camera, dt)
+    StickLookCamera.applyTwist(self, camera, dt)
 
     -- Rohwerte lesen (inkl. Invertierung) und gegen Achs-Zittern low-pass-filtern
-    local rawX = JoystickCamera.settings.invertX and -spec.axisX or spec.axisX
-    local rawY = JoystickCamera.settings.invertY and -spec.axisY or spec.axisY
-    local ft = math.min(dt / 1000 * JoystickCamera.settings.inputSmoothSpeed, 1)
+    local rawX = StickLookCamera.settings.invertX and -spec.axisX or spec.axisX
+    local rawY = StickLookCamera.settings.invertY and -spec.axisY or spec.axisY
+    local ft = math.min(dt / 1000 * StickLookCamera.settings.inputSmoothSpeed, 1)
     spec.filtX = spec.filtX + (rawX - spec.filtX) * ft
     spec.filtY = spec.filtY + (rawY - spec.filtY) * ft
     local x = spec.filtX
@@ -664,8 +664,8 @@ function JoystickCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSel
     -- Joystick schwenkt die Kamera inkrementell wie gewohnt und HAELT die
     -- Position (kein Zuruckspringen zum Blickpunkt). Bei zentriertem Stick
     -- wird nichts angefasst -> Maus/Standardsteuerung bleibt frei.
-    if not JoystickCamera.enabled then
-        local step = (math.rad(JoystickCamera.settings.standardSpeed)) * dt / 1000
+    if not StickLookCamera.enabled then
+        local step = (math.rad(StickLookCamera.settings.standardSpeed)) * dt / 1000
         local moved = false
         if math.abs(x) >= dz then
             camera.rotY = camera.rotY - x * step
@@ -693,25 +693,25 @@ function JoystickCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSel
         -- Ziel = Interpolation vom Blickpunkt (Stick-Mitte) zum absoluten Maximalwinkel
         targetYaw = spec.baseYaw
         if math.abs(x) >= dz then
-            local amount  = math.min(math.abs(x) * JoystickCamera.settings.yawSensitivity, 1)
-            amount = amount ^ (JoystickCamera.settings.yawExponent or 1)   -- nichtlineare X-Kurve
-            local extreme = sign(x) * (math.rad(JoystickCamera.settings.maxYaw))
+            local amount  = math.min(math.abs(x) * StickLookCamera.settings.yawSensitivity, 1)
+            amount = amount ^ (StickLookCamera.settings.yawExponent or 1)   -- nichtlineare X-Kurve
+            local extreme = sign(x) * (math.rad(StickLookCamera.settings.maxYaw))
             targetYaw = spec.baseYaw + (extreme - spec.baseYaw) * amount
         end
 
         targetPitch = spec.basePitch
         if math.abs(y) >= dz then
-            local amount  = math.min(math.abs(y) * JoystickCamera.settings.pitchSensitivity, 1)
-            local extreme = -sign(y) * (math.rad(JoystickCamera.settings.maxPitch))   -- vorne = runter, hinten = hoch
+            local amount  = math.min(math.abs(y) * StickLookCamera.settings.pitchSensitivity, 1)
+            local extreme = -sign(y) * (math.rad(StickLookCamera.settings.maxPitch))   -- vorne = runter, hinten = hoch
             targetPitch = spec.basePitch + (extreme - spec.basePitch) * amount
         end
     end
 
-    targetYaw   = clamp(targetYaw,   -(math.rad(JoystickCamera.settings.maxYaw)),   (math.rad(JoystickCamera.settings.maxYaw)))
+    targetYaw   = clamp(targetYaw,   -(math.rad(StickLookCamera.settings.maxYaw)),   (math.rad(StickLookCamera.settings.maxYaw)))
     targetPitch = clamp(targetPitch, -math.rad(89),  math.rad(89))
 
     -- weiches Nachfuehren
-    local t = math.min(dt / 1000 * JoystickCamera.settings.smoothSpeed, 1)
+    local t = math.min(dt / 1000 * StickLookCamera.settings.smoothSpeed, 1)
     spec.currentYaw   = spec.currentYaw   + (targetYaw   - spec.currentYaw)   * t
     spec.currentPitch = spec.currentPitch + (targetPitch - spec.currentPitch) * t
 
@@ -731,12 +731,12 @@ function JoystickCamera:onUpdate(dt, isActiveForInput, isActiveForInputIgnoreSel
     end
 end
 
-function JoystickCamera:onDraw(isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
+function StickLookCamera:onDraw(isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
     local spec = getSpec(self)
     if spec == nil then return end
     if not isActiveForInputIgnoreSelection then return end
     if spec.infoText == nil then return end
-    if JoystickCamera.settings.showInfo == false then return end
+    if StickLookCamera.settings.showInfo == false then return end
     local remain = (spec.infoUntil or 0) - g_time
     if remain <= 0 then return end
     local a = 0.70
@@ -750,7 +750,7 @@ function JoystickCamera:onDraw(isActiveForInput, isActiveForInputIgnoreSelection
     setTextColor(1, 1, 1, 1)
 end
 
-function JoystickCamera:onLeaveVehicle()
+function StickLookCamera:onLeaveVehicle()
     local spec = getSpec(self)
     spec.lookBack = false
     spec.zoomInHeld = false
@@ -768,8 +768,8 @@ end
 --   slReload      settings.xml neu einlesen (auch nach manueller Aenderung)
 --   slSaveConfig  aktuelle Werte in settings.xml speichern
 --   slSaveConfig          aktuelle (per slSet geaenderte) Werte in settings.xml speichern
-function JoystickCamera.setSetting(key, value)
-    local cur = JoystickCamera.settings[key]
+function StickLookCamera.setSetting(key, value)
+    local cur = StickLookCamera.settings[key]
     if cur == nil then
         return "StickLook: unbekannte Einstellung '" .. tostring(key) .. "' (Liste: slInfo)"
     end
@@ -783,16 +783,16 @@ function JoystickCamera.setSetting(key, value)
         v = tonumber(value)
         if v == nil then return "StickLook: Zahl erwartet fuer " .. key end
     end
-    JoystickCamera.settings[key] = v
+    StickLookCamera.settings[key] = v
     return ("StickLook: %s = %s"):format(key, tostring(v))
 end
 
-function JoystickCamera:consoleReload()
-    JoystickCamera.loadSettings()
+function StickLookCamera:consoleReload()
+    StickLookCamera.loadSettings()
     return "StickLook: settings.xml neu eingelesen"
 end
 
-function JoystickCamera:consoleSave()
+function StickLookCamera:consoleSave()
     local ok = pcall(function()
         if type(getUserProfileAppPath) ~= "function" then return end
         local base = getUserProfileAppPath()
@@ -802,7 +802,7 @@ function JoystickCamera:consoleSave()
             createFolder(base .. "modSettings")
             createFolder(dir:sub(1, #dir - 1))
         end
-        JoystickCamera.writeSettingsFile(dir .. "settings.xml", JoystickCamera.settings)
+        StickLookCamera.writeSettingsFile(dir .. "settings.xml", StickLookCamera.settings)
     end)
     if ok then
         return "StickLook: aktuelle Werte in settings.xml gespeichert"
@@ -810,35 +810,35 @@ function JoystickCamera:consoleSave()
     return "StickLook: Speichern fehlgeschlagen"
 end
 
-function JoystickCamera.resetSettings()
-    for k, v in pairs(JoystickCamera.DEFAULTS) do
-        JoystickCamera.settings[k] = v
+function StickLookCamera.resetSettings()
+    for k, v in pairs(StickLookCamera.DEFAULTS) do
+        StickLookCamera.settings[k] = v
     end
 end
 
-function JoystickCamera:consoleReset()
-    JoystickCamera.resetSettings()
+function StickLookCamera:consoleReset()
+    StickLookCamera.resetSettings()
     return "StickLook: Standardwerte wiederhergestellt (dauerhaft mit slSaveConfig speichern)"
 end
 
-function JoystickCamera:consoleInfo()
+function StickLookCamera:consoleInfo()
     local t = {}
-    for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
-        t[#t + 1] = e[1] .. "=" .. tostring(JoystickCamera.settings[e[1]])
+    for _, e in ipairs(StickLookCamera.SETTINGS_MAP) do
+        t[#t + 1] = e[1] .. "=" .. tostring(StickLookCamera.settings[e[1]])
     end
     return "StickLook Werte: " .. table.concat(t, "  ")
 end
 
-if addConsoleCommand ~= nil and not JoystickCamera.consoleRegistered then
-    JoystickCamera.consoleRegistered = true
-    addConsoleCommand("slReload", "StickLook: settings.xml neu laden", "consoleReload", JoystickCamera)
-    addConsoleCommand("slSaveConfig", "StickLook: aktuelle Werte in settings.xml speichern", "consoleSave", JoystickCamera)
-    addConsoleCommand("slResetConfig", "StickLook: Standardwerte wiederherstellen", "consoleReset", JoystickCamera)
-    addConsoleCommand("slInfo",   "StickLook: alle Werte anzeigen", "consoleInfo", JoystickCamera)
+if addConsoleCommand ~= nil and not StickLookCamera.consoleRegistered then
+    StickLookCamera.consoleRegistered = true
+    addConsoleCommand("slReload", "StickLook: settings.xml neu laden", "consoleReload", StickLookCamera)
+    addConsoleCommand("slSaveConfig", "StickLook: aktuelle Werte in settings.xml speichern", "consoleSave", StickLookCamera)
+    addConsoleCommand("slResetConfig", "StickLook: Standardwerte wiederherstellen", "consoleReset", StickLookCamera)
+    addConsoleCommand("slInfo",   "StickLook: alle Werte anzeigen", "consoleInfo", StickLookCamera)
     -- fuer JEDE Einstellung einen eigenen Befehl: slSet_<name>
-    for _, e in ipairs(JoystickCamera.SETTINGS_MAP) do
+    for _, e in ipairs(StickLookCamera.SETTINGS_MAP) do
         local key = e[1]
-        JoystickCamera["consoleSet_" .. key] = function(self, value) return JoystickCamera.setSetting(key, value) end
-        addConsoleCommand("slSet_" .. key, "StickLook: " .. key .. " setzen (Wert)", "consoleSet_" .. key, JoystickCamera)
+        StickLookCamera["consoleSet_" .. key] = function(self, value) return StickLookCamera.setSetting(key, value) end
+        addConsoleCommand("slSet_" .. key, "StickLook: " .. key .. " setzen (Wert)", "consoleSet_" .. key, StickLookCamera)
     end
 end
